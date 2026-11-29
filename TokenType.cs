@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Lox_Interperator
 {
-   public enum TokenType
+    public enum TokenType
     {
         // Single Char token
         LEFT_PARAN, RIGHT_PARAN, LEFT_BRACE, RIGHT_BRACE,
@@ -21,7 +21,7 @@ namespace Lox_Interperator
 
         //Key words
 
-        AND, CLASS, ELSE, FALSE, FUN, FOR, IF, NIL, OR, PRINT, RETURN, SUPER, THIS, VAR, WHILE,
+        AND, CLASS, ELSE, TRUE, FALSE, FUN, FOR, IF, NIL, OR, PRINT, RETURN, SUPER, THIS, VAR, WHILE,
 
         EOF
 

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.Intrinsics.X86;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -34,6 +35,31 @@ namespace Lox_Interperator
         {
             this.source = source;
         }
+
+        //Create dictornay of all reserved keywords
+        private static readonly Dictionary<string, TokenType> keywords;
+
+        static Scanner()
+        {
+            keywords = new Dictionary<string, TokenType>();
+            keywords["and"] = AND;
+            keywords["class"] = CLASS;
+            keywords["else"] = ELSE;
+            keywords["false"] = FALSE;
+            keywords["for"] = FOR;
+            keywords["fun"] = FUN;
+            keywords["if"] = IF;
+            keywords["nil"] = NIL;
+            keywords["or"] = OR;
+            keywords["print"] = PRINT;
+            keywords["return"] = RETURN;
+            keywords["super"] = SUPER;
+            keywords["this"] = THIS;
+            keywords["true"] = TRUE;
+            keywords["var"] = VAR;
+            keywords["while"] = WHILE;
+        }
+
 
         public List<Token> scanTokens()
         {
@@ -122,12 +148,36 @@ namespace Lox_Interperator
                     {
                         number();
                     }
+                    else if (isAlpha(c))
+                    {
+                        identifier();
+                    }
                     else
                     {
                         Lox.error(line, "Unexpected character.");
                     }
                     break;
             }
+        }
+
+        private void identifier()
+        {
+            //If it starts with _ or a letter consume the next char if it is number or letter until it's not
+            while (isAlphaNumeric(peek())) advance();
+            
+            //after scan get what we scanned
+            string text = source[start..current];
+
+            // Init token type var
+            TokenType type;
+
+            // If not a reserve word, user-defined identifier else it returned a reserved word
+            if (!keywords.TryGetValue(text, out type))
+            {
+                type = IDENTIFIER;
+            }
+            addToken(type);
+
         }
 
         private void number()
@@ -214,6 +264,19 @@ namespace Lox_Interperator
             if (current + 1 >= source.Length) return '\0';
             //return char 2 ahead
             return source[current + 1];
+        }
+
+        private bool isAlpha(char c)
+        {
+            return (c >= 'a' && c <= 'z') ||
+                   (c >= 'A' && c <= 'Z') ||
+                   c == '_';
+        }
+
+        //Both numbers and letters
+        private bool isAlphaNumeric(char c)
+        {
+            return isAlpha(c) || isDigit(c);
         }
 
         private bool isDigit(char c)
