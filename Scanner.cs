@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Runtime.Intrinsics.X86;
 using System.Security.Cryptography;
@@ -122,6 +123,13 @@ namespace Lox_Interperator
                             advance();
                         }
                     }
+                    // /*
+                    else if (match('*'))
+                    {
+                        //Consume until we find */ again
+                        multiLine();
+                        break;
+                    }
                     else
                     {
                         addToken(SLASH);
@@ -177,6 +185,22 @@ namespace Lox_Interperator
                 type = IDENTIFIER;
             }
             addToken(type);
+
+        }
+
+        private void multiLine()
+        {
+            //While not end of file and no */ in sight consume
+            while (peek() != '*' && peekNext() != '/' && !isAtEnd()) advance();
+
+            if (peek() == '*' && peekNext() == '/')
+            {
+                //We know it's end of the comment
+                //Consume *
+                advance();
+                //Consume / so it does not end up as a Slash
+                advance();
+            }
 
         }
 
